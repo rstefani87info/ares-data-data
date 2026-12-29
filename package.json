@@ -1,0 +1,29 @@
+{
+  "name": "@ares/data-data",
+  "version": "1.0.0",
+  "description": "Data descriptors, validation and formatting utilities",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "data",
+    "descriptors",
+    "validation",
+    "format",
+    "regex"
+  ],
+  "author": "Roberto Stefani",
+  "license": "MIT",
+  "dependencies": {
+    "@ares/core": "workspace:^",
+    "@ares/data-text": "workspace:^",
+    "@ares/utilities-logging": "workspace:^",
+    "numeral": "^2.0.6"
+  },
+  "exports": {
+    ".": "./src/index.js",
+    "./*": "./src/*"
+  }
+}
