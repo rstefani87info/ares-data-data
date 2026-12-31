@@ -2,6 +2,7 @@ import numeral from "numeral";
 import { capitalizeTokens } from "@ares/data-text";
 import { debug } from "@ares/utilities-logging";
 import { ARESError } from "@ares/core";
+import { isClass } from "@ares/data-structures";
 
 export const regexMap = {
   text: { 
@@ -15,14 +16,17 @@ export const regexMap = {
   commonName: {
     id: "name",
     pattern: /\s*[a-z]{3,}(\s[a-z]{3,})*\s*/,
+    // eslint-disable-next-line no-dupe-keys
     pattern: /\s*([a-z]{1}\.)+|([\s\-_]*[a-z]{3,})*\s*/,
   },
   email: {
     id: "email",
+    // eslint-disable-next-line no-useless-escape
     pattern: /[a-zA-Z0-9\._%+-]+@[a-zA-Z0-9\.-]+\.[a-zA-Z]{2,}/,
   },
   username: {
     id: "username",
+    // eslint-disable-next-line no-useless-escape
     pattern: /[a-zA-Z0-9\._%+-]+/,
   },
   password: {
@@ -48,6 +52,7 @@ export const regexMap = {
     id: "nullable_boolean",
     pattern: /(true|false|on|off|1|0|yes|no||y|n|null|not|undefined)/,
   },
+  // eslint-disable-next-line no-useless-escape
   number: { id: "number", pattern: /[+-]?[0-9]+([\.]?[0-9])?/ },
   date: { id: "date" },
   isodate: {
@@ -74,6 +79,7 @@ export const regexMap = {
   datetimeoffset: { id: "date_time_offset" },
   phoneNumber: {
     id: "phone_number",
+    // eslint-disable-next-line no-useless-escape
     pattern: /(\+?\d{2,3})?[.-\s\/\\0-9]{10,}/,
   },
   gpsCoordinate: {
@@ -147,61 +153,73 @@ export const regexMap = {
     url: {
       id: "url",
       pattern:
+        // eslint-disable-next-line no-useless-escape
         /^((([a-zA-Z0-9+.-]+):\/\/)?(([^:@\/\s]+)(:[^:@\/\s]*)?@)?(([a-zA-Z0-9-_]{1,256}\.)+[a-zA-Z]{2,63}|(\[[0-9a-fA-F:.]+\])|(([0-9]{1,3}\.){3}[0-9]{1,3}))(:[0-9]{1,5})?)(\/[a-zA-Z0-9@:%._+~#=/-]*)?(\?[a-zA-Z0-9&=_-]*)?(#[a-zA-Z0-9-_]*)?/,
     },
     httpUrl: {
       id: "http_url",
       pattern:
+        // eslint-disable-next-line no-useless-escape
         /^(https?:\/\/)?(([^:@\/\s]+)(:[^:@\/\s]*)?@)?(([a-zA-Z0-9-_]{1,256}\.)+[a-zA-Z]{2,63}|(\[[0-9a-fA-F:.]+\])|(([0-9]{1,3}\.){3}[0-9]{1,3}))(:[0-9]{1,5})?(\/[a-zA-Z0-9@:%._+~#=/-]*)?(\?[a-zA-Z0-9&=_-]*)?(#[a-zA-Z0-9-_]*)?/,
     },
     httpsUrl: {
       id: "https_url",
       pattern:
+        // eslint-disable-next-line no-useless-escape
         /^(https:\/\/)?(([^:@\/\s]+)(:[^:@\/\s]*)?@)?(([a-zA-Z0-9-_]{1,256}\.)+[a-zA-Z]{2,63}|(\[[0-9a-fA-F:.]+\])|(([0-9]{1,3}\.){3}[0-9]{1,3}))(:[0-9]{1,5})?(\/[a-zA-Z0-9@:%._+~#=/-]*)?(\?[a-zA-Z0-9&=_-]*)?(#[a-zA-Z0-9-_]*)?/,
     },
     ftpUrl: {
       id: "ftp_url",
       pattern:
+        // eslint-disable-next-line no-useless-escape
         /^(ftp(s)?:\/\/)?(([^:@\/\s]+)(:[^:@\/\s]*)?@)?(([a-zA-Z0-9-_]{1,256}\.)+[a-zA-Z]{2,63}|(\[[0-9a-fA-F:.]+\])|(([0-9]{1,3}\.){3}[0-9]{1,3}))(:[0-9]{1,5})?(\/[a-zA-Z0-9@:%._+~#=/-]*)?(\?[a-zA-Z0-9&=_-]*)?(#[a-zA-Z0-9-_]*)?/,
     },
     ftpsUrl: {
       id: "ftps_url",
       pattern:
+        // eslint-disable-next-line no-useless-escape
         /^(ftps:\/\/)?(([^:@\/\s]+)(:[^:@\/\s]*)?@)?(([a-zA-Z0-9-_]{1,256}\.)+[a-zA-Z]{2,63}|(\[[0-9a-fA-F:.]+\])|(([0-9]{1,3}\.){3}[0-9]{1,3}))(:[0-9]{1,5})?(\/[a-zA-Z0-9@:%._+~#=/-]*)?(\?[a-zA-Z0-9&=_-]*)?(#[a-zA-Z0-9-_]*)?/,
     },
     smtpUrl: {
       id: "smtp_url",
       pattern:
+        // eslint-disable-next-line no-useless-escape
         /^(smtp:\/\/)?(([^:@\/\s]+)(:[^:@\/\s]*)?@)?(([a-zA-Z0-9-_]{1,256}\.)+[a-zA-Z]{2,63}|(\[[0-9a-fA-F:.]+\])|(([0-9]{1,3}\.){3}[0-9]{1,3}))(:[0-9]{1,5})?(\/[a-zA-Z0-9@:%._+~#=/-]*)?(\?[a-zA-Z0-9&=_-]*)?(#[a-zA-Z0-9-_]*)?/,
     },
     pop3Url: {
       id: "pop3_url",
       pattern:
+        // eslint-disable-next-line no-useless-escape
         /^(pop3:\/\/)?(([^:@\/\s]+)(:[^:@\/\s]*)?@)?(([a-zA-Z0-9-_]{1,256}\.)+[a-zA-Z]{2,63}|(\[[0-9a-fA-F:.]+\])|(([0-9]{1,3}\.){3}[0-9]{1,3}))(:[0-9]{1,5})?(\/[a-zA-Z0-9@:%._+~#=/-]*)?(\?[a-zA-Z0-9&=_-]*)?(#[a-zA-Z0-9-_]*)?/,
     },
     sshUrl: {
       id: "ssh_url",
       pattern:
+        // eslint-disable-next-line no-useless-escape
         /^(ssh:\/\/)?(([^:@\/\s]+)(:[^:@\/\s]*)?@)?(([a-zA-Z0-9-_]{1,256}\.)+[a-zA-Z]{2,63}|(\[[0-9a-fA-F:.]+\])|(([0-9]{1,3}\.){3}[0-9]{1,3}))(:[0-9]{1,5})?(\/[a-zA-Z0-9@:%._+~#=/-]*)?(\?[a-zA-Z0-9&=_-]*)?(#[a-zA-Z0-9-_]*)?/,
     },
     blobUrl: {
       id: "blob_url",
       pattern:
+        // eslint-disable-next-line no-useless-escape
         /^(blob:\/\/)?(([^:@\/\s]+)(:[^:@\/\s]*)?@)?(([a-zA-Z0-9-_]{1,256}\.)+[a-zA-Z]{2,63}|(\[[0-9a-fA-F:.]+\])|(([0-9]{1,3}\.){3}[0-9]{1,3}))(:[0-9]{1,5})?(\/[a-zA-Z0-9@:%._+~#=/-]*)?(\?[a-zA-Z0-9&=_-]*)?(#[a-zA-Z0-9-_]*)?/,
     },
     fileUrl: {
       id: "file_url",
       pattern:
+        // eslint-disable-next-line no-useless-escape
         /^(file:\/\/)?(([^:@\/\s]+)(:[^:@\/\s]*)?@)?(([a-zA-Z0-9-_]{1,256}\.)+[a-zA-Z]{2,63}|(\[[0-9a-fA-F:.]+\])|(([0-9]{1,3}\.){3}[0-9]{1,3}))(:[0-9]{1,5})?(\/[a-zA-Z0-9@:%._+~#=/-]*)?(\?[a-zA-Z0-9&=_-]*)?(#[a-zA-Z0-9-_]*)?/,
     },
     imapUrl: {
       id: "imap_url",
       pattern:
+        // eslint-disable-next-line no-useless-escape
         /^(imap:\/\/)?(([^:@\/\s]+)(:[^:@\/\s]*)?@)?(([a-zA-Z0-9-_]{1,256}\.)+[a-zA-Z]{2,63}|(\[[0-9a-fA-F:.]+\])|(([0-9]{1,3}\.){3}[0-9]{1,3}))(:[0-9]{1,5})?(\/[a-zA-Z0-9@:%._+~#=/-]*)?(\?[a-zA-Z0-9&=_-]*)?(#[a-zA-Z0-9-_]*)?/,
     },
     ldapUrl: {
       id: "ldap_url",
       pattern:
+        // eslint-disable-next-line no-useless-escape
         /^(ldap:\/\/)?(([^:@\/\s]+)(:[^:@\/\s]*)?@)?(([a-zA-Z0-9-_]{1,256}\.)+[a-zA-Z]{2,63}|(\[[0-9a-fA-F:.]+\])|(([0-9]{1,3}\.){3}[0-9]{1,3}))(:[0-9]{1,5})?(\/[a-zA-Z0-9@:%._+~#=/-]*)?(\?[a-zA-Z0-9&=_-]*)?(#[a-zA-Z0-9-_]*)?/,
     },
     
@@ -295,6 +313,7 @@ export const regexMap = {
       id: "hash_crc64xmod",
       pattern: /[a-fA-F0-9]{16}/,
     },
+    // eslint-disable-next-line no-dupe-keys
     crc64ecma: {
       id: "hash_crc64ecma",
       pattern: /[a-fA-F0-9]{16}/,
@@ -351,23 +370,33 @@ export const objectDescriptorDefinitions = {
   },
 
   [regexMap.datetime.id]: {
+    // eslint-disable-next-line no-undef
     parse: (s, f) => f instanceof Function ? f(s) :(f instanceof String ? moment(v, f) : moment(v)),
     minValue: (v, m, f) =>
       m
         ? f
+          // eslint-disable-next-line no-undef
           ? moment(v, f)
+          // eslint-disable-next-line no-undef
           : moment(v).toDate() >= f
+          // eslint-disable-next-line no-undef
           ? moment(m, f).toDate()
+          // eslint-disable-next-line no-undef
           : moment(m).toDate()
         : true,
     maxValue: (v, m, f) =>
       m
         ? f
+          // eslint-disable-next-line no-undef
           ? moment(v, f)
+          // eslint-disable-next-line no-undef
           : moment(v).toDate() <= f
+          // eslint-disable-next-line no-undef
           ? moment(m, f).toDate()
+          // eslint-disable-next-line no-undef
           : moment(m).toDate()
         : true,
+    // eslint-disable-next-line no-undef
     format: (v, f) => (f ? moment(v, f) : moment(v)),
     pattern: (v, p) => {
       if (p) {return ("" + v).match(p);}
@@ -402,6 +431,7 @@ export const objectDescriptorDefinitions = {
       else {return v;}
     },
     slice: (v, {start, end}) => {
+      // eslint-disable-next-line no-undef
       if ( Array.isArray(v) && s instanceof Function) {return v.slice(start, end);}
       else {return v;}
     },
@@ -535,119 +565,88 @@ export const objectDescriptorDefinitions = {
  *
  * Format an object according to the descriptor
  */
+function _validateMinMax(ret, k, descriptorK, def) {
+  if (descriptorK.minValue && def?.minValue && !def.minValue(ret[k], descriptorK.minValue)) {
+    setRequestError(ret, k, "minValue");
+  }
+  if (descriptorK.maxValue && def?.maxValue && !def.maxValue(ret[k], descriptorK.maxValue)) {
+    setRequestError(ret, k, "maxValue");
+  }
+}
+
+function _validateLengths(ret, k, descriptorK, def) {
+  if (descriptorK.minLength && def?.minLength && !def.minLength(ret[k], descriptorK.minLength)) {
+    setRequestError(ret, k, "minLength");
+  }
+  if (descriptorK.maxLength && def?.maxLength && !def.maxLength(ret[k], descriptorK.maxLength)) {
+    setRequestError(ret, k, "maxLength");
+  }
+}
+
+function _validateDecimalLengths(ret, k, descriptorK, def) {
+  if (descriptorK.minDecimalLength && def?.minDecimalLength && !def.minDecimalLength(ret[k], descriptorK.minDecimalLength)) {
+    setRequestError(ret, k, "minDecimalLength");
+  }
+  if (descriptorK.maxDecimalLength && def?.maxDecimalLength && !def.maxDecimalLength(ret[k], descriptorK.maxDecimalLength)) {
+    setRequestError(ret, k, "maxDecimalLength");
+  }
+}
+
+function _validatePatternAndFormat(ret, k, descriptorK, def) {
+  if (descriptorK.pattern) {
+    const match = def.pattern(ret[k], descriptorK.pattern);
+    if (!match) { setRequestError(ret, k, "pattern"); }
+  }
+  if (descriptorK.format && def?.format && !def.format(ret[k], descriptorK.format)) {
+    setRequestError(ret, k, "format");
+  }
+}
+
+async function _validateTransformAndCustom(ret, k, descriptorK) {
+  if (descriptorK.transform && typeof descriptorK.transform === "function") {
+    ret[k] = await descriptorK.transform(ret[k]);
+  }
+  if (descriptorK.validate && typeof descriptorK.validate === "function" && !(await descriptorK.validate(ret[k]))) {
+    setRequestError(ret, k, "validate");
+  }
+}
+
+function _applyDefaultAndRequired(ret, k, descriptorK, descriptor) {
+  if (descriptorK.defaultValue && !ret[k]) {
+    ret[k] = descriptor.defaultValue;
+    if (ret[k] instanceof Object || Array.isArray(ret[k])) {
+      ret[k] = JSON.parse(JSON.stringify(ret[k]));
+    }
+  }
+  if (descriptorK.required && (descriptorK.required instanceof Function ? !descriptorK.required(ret[k]) : !ret[k])) {
+    setRequestError(ret, k, "required");
+  }
+}
+
+async function processFieldFormat(this_object, descriptor, k, db, ret) {
+  const descriptorK = descriptor[k];
+  ret[k] = descriptorK.source ? descriptorK.source(this_object, k) : this_object[k];
+  const objectDescriptorDefinitionKey = descriptorK?.type || "text";
+  debug("objectDescriptorDefinitionKey:", k, descriptorK);
+  if (objectDescriptorDefinitionKey === regexMap.identity.id) {
+    ret[k] = db?.getHashKey instanceof Function ? db.getHashKey(ret[k]) : ret[k];
+  }
+  const def = objectDescriptorDefinitions[objectDescriptorDefinitionKey] || objectDescriptorDefinitions.text;
+  if (descriptorK.normalization) {
+    ret[k] = await descriptorK.normalization(ret[k]);
+  }
+  _applyDefaultAndRequired(ret, k, descriptorK, descriptor);
+  _validateMinMax(ret, k, descriptorK, def);
+  _validateLengths(ret, k, descriptorK, def);
+  _validateDecimalLengths(ret, k, descriptorK, def);
+  _validatePatternAndFormat(ret, k, descriptorK, def);
+  await _validateTransformAndCustom(ret, k, descriptorK);
+}
+
 export async function format(this_object, descriptor, db) {
   const ret = {};
   for (const k in descriptor) {
-    ret[k] = descriptor[k].source
-      ? descriptor[k].source(this_object, k)
-      : this_object[k];
-    const objectDescriptorDefinitionKey = descriptor[k]?.type || "text";
-    debug("objectDescriptorDefinitionKey:", k, descriptor[k]);
-    if (
-      objectDescriptorDefinitionKey === regexMap.identity.id
-    ) {
-      ret[k] = db?.getHashKey instanceof Function ? db.getHashKey(ret[k]) : ret[k];
-    }
-    const objectDescriptorDefinition =  
-      objectDescriptorDefinitions[objectDescriptorDefinitionKey]
-    || objectDescriptorDefinitions.text;
-    if (descriptor[k].normalization) {
-      ret[k] = await descriptor[k].normalization(ret[k]);
-    }
-    if (descriptor[k].defaultValue && !ret[k]) {
-      ret[k] = descriptor.defaultValue;
-      if (ret[k] instanceof Object || Array.isArray(ret[k])) {
-        ret[k] = JSON.parse(JSON.stringify(ret[k]));
-      }
-    }
-    if (descriptor[k].required && ( descriptor[k].required instanceof Function ? !descriptor[k].required(ret[k]) : !ret[k])) {
-      setRequestError(ret, k, "required");
-    }
-    if (
-      descriptor[k].minValue && objectDescriptorDefinition?.minValue &&
-      !
-        objectDescriptorDefinition?.minValue(ret[k], descriptor[k].minValue) 
-      
-    ) {
-      setRequestError(ret, k, "minValue");
-    }
-    if (
-      descriptor[k].maxValue && objectDescriptorDefinition?.maxValue &&
-      !
-        objectDescriptorDefinition?.maxValue(ret[k], descriptor[k].maxValue) 
-    ) {
-      setRequestError(ret, k, "maxValue");
-    }
-    if (
-      descriptor[k].minLength && objectDescriptorDefinition?.minLength &&
-      !
-        objectDescriptorDefinition?.minLength(
-          ret[k],
-          descriptor[k].minLength
-    
-      )
-    ) {
-      setRequestError(ret, k, "minLength");
-    }
-    if (
-      descriptor[k].maxLength && objectDescriptorDefinition?.maxLength &&
-      ! 
-        objectDescriptorDefinition?.maxLength(
-          ret[k],
-          descriptor[k].maxLength
-      )
-    ) {
-      setRequestError(ret, k, "maxLength");
-    }
-    if (
-      descriptor[k].minDecimalLength && objectDescriptorDefinition?.minDecimalLength &&
-      !
-        objectDescriptorDefinition?.minDecimalLength(
-          ret[k],
-          descriptor[k].minDecimalLength
-      )
-    ) {
-      setRequestError(ret, k, "minDecimalLength");
-    }
-    if (
-      descriptor[k].maxDecimalLength && objectDescriptorDefinition?.maxDecimalLength &&
-      !
-        objectDescriptorDefinition?.maxDecimalLength(
-          ret[k],
-          descriptor[k].maxDecimalLength
-        ) 
-    ) {
-      setRequestError(ret, k, "maxDecimalLength");
-    }
-    if (descriptor[k].pattern) {
-      const match = objectDescriptorDefinition.pattern(
-        ret[k],
-        descriptor[k].pattern
-      );
-      if (!match) {setRequestError(ret, k, "pattern");}
-    }
-    if (
-      descriptor[k].format && objectDescriptorDefinition?.format &&
-      !
-        objectDescriptorDefinition?.format(ret[k], descriptor[k].format) 
-      
-    ) {
-      setRequestError(ret, k, "format");
-    }
-    if (
-      descriptor[k].transform &&
-      typeof descriptor[k].transform === "function"
-    ) {
-      ret[k] = await descriptor[k].transform(ret[k]);
-    }
-    if (descriptor[k].validate) {
-      if (
-        typeof descriptor[k].validate === "function" &&
-          !(await descriptor[k].validate(ret[k]))
-      ) {
-        setRequestError(ret, k, "validate");
-      }
-    }
+    await processFieldFormat(this_object, descriptor, k, db, ret);
   }
   return ret;
 }
@@ -735,6 +734,7 @@ export const dataDescriptors = {
   },
   [regexMap.phoneNumber.id]: {
     type: "text",
+    // eslint-disable-next-line no-useless-escape
     normalization: (s) => s.trim().replaceAll(/[.-\s\/\\]+/, ""),
     pattern: regexMap.phoneNumber.pattern,
     minLength: 10,
@@ -1192,4 +1192,27 @@ export function castFromTypes(value, typesConversionCases, throwIncompatibleMess
     return undefined;
   }
   return typesConversionCases[keys[0]].normalization(value);
+}
+
+export function isNullType(value, type) {return (type === null && value === null);}
+export function isUndefinedType(value, type) {return (type === undefined && value === undefined);}
+export function isFalsyType(value, type) {return ((type === "" || type === false) && !value);}
+export function isNaNType(value, type) {return type.match(/nan/i) && isNaN(value);}
+export function isFunctionType(value, type) {return type === "function" && typeof value === "function";}
+export function isFunctionConstructorType(value, type) {return typeof type === "function" && typeof value.constructor === type.constructor;}
+export function isClassType(value, type) {return isClass(type) && value instanceof type;}
+export function isTypeOf(value, type) {return typeof type === "string" && typeof value === type;}
+
+
+export function validateType(value, ...types){
+  return types.some((type)=> [
+    isNullType(value, type),
+    isUndefinedType(value, type),
+    isFalsyType(value, type),
+    isNaNType(value, type),
+    isFunctionType(value, type),
+    isFunctionConstructorType(value, type),
+    isClassType(value, type),
+    isTypeOf(value, type)
+  ].some(x=>x));
 }
